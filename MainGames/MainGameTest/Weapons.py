@@ -9,7 +9,7 @@ class Knife(pygame.sprite.Sprite):
         self.sprite_type = 'weapon'
         self.right = player.right
         self.player_speed = player.stats['speed']
-        self.image = pygame.image.load(r'resources\weapon_test.png').convert_alpha()
+        self.image = pygame.image.load(weapon_data['Knife']['graphic']).convert_alpha()
         self.image = pygame.transform.scale(self.image, (258 // 7, 716 // 7))
         #self.rect = self.image.get_rect(midright=player.rect.midright + pygame.math.Vector2(0, 50))
         #self.hitbox = self.rect.inflate(-20, -10)
@@ -17,6 +17,7 @@ class Knife(pygame.sprite.Sprite):
         self.direction = pygame.math.Vector2()
         self.spawn = True
         self.time_alive = pygame.time.get_ticks()
+
 
 
         #placement
@@ -61,7 +62,7 @@ class Fireball(pygame.sprite.Sprite):
     def __init__(self, player, group):
         super().__init__(group)
         self.sprite_type = 'weapon'
-        self.image = pygame.image.load(r'resources\fireball.png').convert_alpha()
+        self.image = pygame.image.load(weapon_data['Fireball']['graphic']).convert_alpha()
         self.image = pygame.transform.scale(self.image, (494 // 6, 505 // 6))
         self.rect = self.image.get_rect()
         #self.rect = self.image.get_rect()
@@ -121,8 +122,8 @@ class WeaponSpawner:
 
         if not self.active_weapon:
             if current_time - self.spawn_time >= weapon_data[weapon_name]['cooldown'] + self.player_cooldown:
-
                 self.active_weapon = self.weapon(self.player, [self.camera_group, self.attack_sprites])
+
         if self.active_weapon and not self.active_weapon.spawn:
             self.active_weapon = False
             self.spawn_time = pygame.time.get_ticks()

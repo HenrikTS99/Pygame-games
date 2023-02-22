@@ -8,7 +8,7 @@ from debug import debug
 
 class Game:
     def __init__(self):
-        self.state = 'menu'
+        self.state = 'main_game'
 
         pygame.init()
         self.screen = pygame.display.set_mode((infoObject.current_w, infoObject.current_h))

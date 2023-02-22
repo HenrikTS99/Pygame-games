@@ -138,10 +138,10 @@ class Item:
         self.pu_health_img = pygame.image.load(r'resources\puhealthup.png').convert_alpha()
         self.pu_health_img = pygame.transform.scale(self.pu_health_img, (314 // 2, 284 // 2))
         self.image = None
-        self.pu_fireball_img = pygame.image.load(r'resources\fireball.png').convert_alpha()
+        self.pu_fireball_img = pygame.image.load(weapon_data['Fireball']['graphic']).convert_alpha()
         self.pu_fireball_img = pygame.transform.scale(self.pu_fireball_img, (314 // 2, 284 // 2))
 
-        self.pu_knife_img = pygame.image.load(r'resources\weapon_test.png').convert_alpha()
+        self.pu_knife_img = pygame.image.load(weapon_data['Knife']['graphic']).convert_alpha()
         self.pu_knife_img = pygame.transform.scale(self.pu_knife_img, (258 // 5, 716 // 5))
 
 

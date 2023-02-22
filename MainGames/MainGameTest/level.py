@@ -2,7 +2,7 @@ import pygame
 from cfg import *
 from debug import debug
 from player import Player
-from Enemy import Slime
+from Enemy import *
 import random
 from Weapons import *
 from ui import UI
@@ -19,7 +19,6 @@ class Level:
         self.game_paused = False
         self.exp_level = 0
         self.full_weapon_damage = None
-        print('wasaap')
 
         #attack sprites
         # self.current_attack = None
@@ -35,7 +34,9 @@ class Level:
         self.ui = UI()
         self.upgrade = Upgrade(self.player, self.active_attacks)
 
-        self.slime = Slime((100, 100), [self.camera_group, self.attackable_sprites], self.damage_player)
+        self.slime = GreenSlime((100, 100), [self.camera_group, self.attackable_sprites], self.damage_player)
+        self.slime = MushroomSlime((300, 100), [self.camera_group, self.attackable_sprites], self.damage_player)
+        self.toxic_puddle = ToxicPuddle((500, 500), self.camera_group, self.damage_player)
         self.exp_spawned_test = 0
         # self.attack_spawn()
 
@@ -80,7 +81,7 @@ class Level:
                     for target_sprite in collision_sprites:
                         if target_sprite.sprite_type == 'enemy':
                             self.full_weapon_damage = self.player.stats['attack'] + weapon_data[attack_weapon]['damage']
-                            target_sprite.get_damage(self.player, attack_sprite.sprite_type, self.full_weapon_damage)
+                            target_sprite.get_damage(attack_sprite.sprite_type, self.full_weapon_damage)
 
     def damage_player(self, amount):
         if self.player.vulnerable:
@@ -90,7 +91,7 @@ class Level:
 
     def player_damage_display(self):
         if not self.player.vulnerable:
-            self.ui.damage_display(self.slime.attack_damage, self.player.rect.midtop - self.camera_group.offset)
+            self.ui.damage_display(slime_data['GreenSlime']['attack_damage'], self.player.rect.midtop - self.camera_group.offset)
 
     def check_game_over(self):
         if self.player.health <= 0:
@@ -139,12 +140,12 @@ class Level:
 
 
         # test
-        #pygame.draw.rect(screen, (255, 0, 0), self.player.hitbox, 1)
-        #pygame.draw.rect(screen, (255, 0, 0), self.player.rect, 1)
+        pygame.draw.rect(screen, (255, 0, 0), self.player.hitbox, 1)
+        pygame.draw.rect(screen, (255, 0, 0), self.player.rect, 1)
+        pygame.draw.rect(screen, (255, 0, 0), self.player.feet_hitbox, 1)
 
         #pygame.draw.rect(screen, (255, 0, 0), self.slime.hitbox, 1)
         #pygame.draw.rect(screen, (0, 0, 255), self.slime.rect, 1)
-
 
     def slimeSpawn(self):
         while True:
@@ -155,7 +156,7 @@ class Level:
             random_x = random.randint(0, infoObject.current_w)
             random_y = random.randint(0, infoObject.current_h)
             random_spawn = [(random.choice(width), random_y), (random_x, random.choice(height))]
-            self.slime = Slime(random.choice(random_spawn) + self.camera_group.offset, [self.camera_group, self.attackable_sprites], self.damage_player)
+            self.slime = GreenSlime(random.choice(random_spawn) + self.camera_group.offset, [self.camera_group, self.attackable_sprites], self.damage_player)
 
 
 class CameraGroup(pygame.sprite.Group):
@@ -212,7 +213,7 @@ class CameraGroup(pygame.sprite.Group):
                 ui.damage_display(full_weapon_damage, self.enemy_pos - self.offset)
                 enemy.kill()
 
-            # pygame.draw.rect(screen, (255, 0, 0), enemy.hitbox, 1)
+            pygame.draw.rect(screen, (255, 0, 0), enemy.hitbox, 1)
             for enemy2 in enemy_sprites:
                 if enemy == enemy2:
                     continue
@@ -222,6 +223,12 @@ class CameraGroup(pygame.sprite.Group):
                     distance = (enemy2_vec - enemy_vec)
                     enemy.hitbox.center -= distance / 50
                     enemy2.hitbox.center += distance / 50
+
+        toxic_puddle = [sprite for sprite in self.sprites() if
+                         hasattr(sprite, 'sprite_type') and sprite.sprite_type == 'toxic_puddle']
+        for puddle in toxic_puddle:
+            puddle.enemy_update(player)
+
 
     def item_update(self, player):
         exp_sprites = [sprite for sprite in self.sprites() if hasattr(sprite, 'sprite_type') and sprite.sprite_type == 'exp']

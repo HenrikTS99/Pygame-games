@@ -30,5 +30,8 @@ UPGRADE_BG_COLOR_SELECTED = '#EEEEEE'
 HEALTH_COLOR = 'red'
 UI_BORDER_COLOR_ACTIVE = 'gold'
 
-weapon_data = {'Knife': {'cooldown': 500, 'time_alive': 500, 'damage': 10, 'graphic': 'resources\weapon_test.png'},
-               'Fireball': {'cooldown': 2000, 'time_alive': 4000, 'damage': 15, 'graphic': r'resources\fireball.png'}}
+weapon_data = {'Knife': {'cooldown': 500, 'time_alive': 500, 'damage': 5, 'graphic': 'resources\weapon_test.png'},
+               'Fireball': {'cooldown': 2000, 'time_alive': 4000, 'damage': 7, 'graphic': r'resources\fireball.png'}}
+
+slime_data = {'GreenSlime': {'health': 10, 'speed': 3, 'attack_damage': 5, 'resistance': 3, 'graphic': r'resources/greenslime.png'},
+              'MushroomSlime': {'health': 25, 'speed': 2.5, 'attack_damage': 7, 'resistance': 1, 'graphic': r'resources/slimemushroom.png'}}

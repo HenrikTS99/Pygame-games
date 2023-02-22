@@ -12,6 +12,9 @@ class Player(Entity):
         self.right = False
         self.rect = self.image.get_rect(center=pos)
         self.hitbox = self.rect.inflate(-50, -50)
+        self.feet_hitbox = self.rect.move(0, 90)
+        self.feet_hitbox = self.feet_hitbox.inflate(-10, -180)
+
         self.attacking = False
         self.attack_time = None
         #self.attack_cooldown = 500
@@ -96,6 +99,8 @@ class Player(Entity):
         self.animate()
         self.flip_img()
         self.check_death()
+        self.feet_hitbox.center = self.hitbox.midbottom
+
 
 
 

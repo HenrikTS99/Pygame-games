@@ -2,31 +2,21 @@ import pygame
 from cfg import *
 from entity import Entity
 from cfg import *
-from items import ExpOrb
 
 class Slime(Entity):
-    def __init__(self, pos, group, damage_player):
+    def __init__(self, group, damage_player):
         super().__init__(group)
         self.sprite_type = 'enemy'
-
-        self.image = pygame.image.load(r'resources\slime.png').convert_alpha()
-        self.image = pygame.transform.scale(self.image, (480//5, 330//5))
+        self.enemy_type = 'slime'
+        self.health = slime_data[self.slime_type]['health']
+        self.image = pygame.image.load(slime_data[self.slime_type]['graphic']).convert_alpha()
         self.img_flipped = pygame.transform.flip(self.image, True, False)
         self.right = True
-        #stats
-        self.speed = 3
-        self.health = 20
-        self.attack_damage = 5
-        self.resistance = 3
+
         # invincibility timer
         self.vulnerable = True
         self.hit_time = None
         self.invincibility_duration = 300
-
-        #movement
-        self.rect = self.image.get_rect(topleft=pos)
-        self.hitbox = self.rect.inflate(-20, -15)
-        #self.coords = pygame.math.Vector2(self.hitbox.center)
 
         # player interaction
         self.damage_player = damage_player
@@ -35,7 +25,7 @@ class Slime(Entity):
         self.direction = self.get_player_direction(player)[1]
 
         if self.hitbox.colliderect(player.hitbox):
-            self.damage_player(self.attack_damage)
+            self.damage_player(slime_data['GreenSlime']['attack_damage'])
 
     def animate(self):
         if not self.vulnerable:
@@ -51,35 +41,109 @@ class Slime(Entity):
             if current_time - self.hit_time >= self.invincibility_duration:
                 self.vulnerable = True
 
-
-    def get_damage(self, player, attack_type, full_weapon_damage):
+    def get_damage(self, attack_type, full_weapon_damage):
         if self.vulnerable:
             #self.direction = self.get_player_direction(player)
             if attack_type == 'weapon':
                 self.health -= full_weapon_damage
-
-            else:
-                pass
             self.hit_time = pygame.time.get_ticks()
         self.vulnerable = False
-        # return player.stats['attack'] + weapon_data[attack_weapon]['damage']
-
 
     def hit_reaction(self):
         if not self.vulnerable:
-            self.direction *= -self.resistance
+            self.direction *= -slime_data['GreenSlime']['resistance']
+
+    def enemy_update(self, player):
+        self.actions(player)
+
+class GreenSlime(Slime):
+    def __init__(self, pos, group, damage_player):
+        self.slime_type = 'GreenSlime'
+        super().__init__(group, damage_player)
+
+        self.image = pygame.transform.scale(self.image, (480//5, 330//5))
+
+        #movement
+        self.rect = self.image.get_rect(topleft=pos)
+        self.hitbox = self.rect.inflate(-20, -15)
 
     def update(self):
         self.hit_reaction()
-        self.move(self.speed)
-        #self.check_death()
+        self.move(slime_data[self.slime_type]['speed'])
         self.cooldown()
         self.animate()
         self.flip_img()
 
+class MushroomSlime(Slime):
+    def __init__(self, pos, group, damage_player):
+        self.slime_type = 'MushroomSlime'
+        super().__init__(group, damage_player)
+
+        self.image = pygame.transform.scale(self.image, (567//4, 441//4))
+
+        #movement
+        self.rect = self.image.get_rect(topleft=pos)
+        self.hitbox = self.rect.inflate(-20, -15)
+
+    def spawn_puddle(self):
+        while True:
+            for i in range(FPS*2):
+                yield
+
+
+    def update(self):
+        self.hit_reaction()
+        self.move(slime_data[self.slime_type]['speed'])
+        self.cooldown()
+        self.animate()
+        self.flip_img()
+        self.spawn_puddle()
+        next(self.spawn_puddle())
+
+
+class ToxicPuddle(Entity):
+    def __init__(self, pos, group, damage_player):
+        super().__init__(group)
+        self.sprite_type = 'toxic_puddle'
+        self.enemy_type = 'toxic_puddle'
+        self.image = pygame.image.load(r'resources\puddletoxic2.png').convert_alpha()
+        self.image = pygame.transform.scale(self.image, (286 // 3.5, 269 // 3.5))
+        self.rect = self.image.get_rect(center=pos)
+        self.hitbox = self.rect.inflate(-10, -10)
+        self.vulnerable = True
+        self.health = 10
+
+        self.damage = 5
+        self.damage_player = damage_player
+        self.despawn_time = 8000
+
+        self.time_alive = pygame.time.get_ticks()
+
+        self.alpha = 255
+
+    def actions(self, player):
+        if self.hitbox.colliderect(player.feet_hitbox):
+            self.damage_player(self.damage)
+
+    def despawn_timer(self):
+        current_time = pygame.time.get_ticks()
+        self.spawn_time = pygame.time.get_ticks()
+        if current_time - self.time_alive >= self.despawn_time:
+            self.kill()
+
+
+    def fade_out(self):
+
+        self.image.set_alpha(self.alpha)
+        self.alpha -= 0.5
+        if self.alpha <= 80:
+            self.kill()
+
     def enemy_update(self, player):
-        #self.get_status(player)
         self.actions(player)
+        # self.despawn_timer()
+        self.fade_out()
+
 
 
 

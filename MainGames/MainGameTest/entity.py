@@ -2,11 +2,11 @@ import pygame
 from math import sin
 from cfg import *
 
+
 class Entity(pygame.sprite.Sprite):
     def __init__(self, group):
         super().__init__(group)
         self.direction = pygame.math.Vector2()
-
 
     def move(self, speed):
         if self.direction.magnitude() != 0:

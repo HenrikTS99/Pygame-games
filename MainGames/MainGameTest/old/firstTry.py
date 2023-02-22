@@ -7,7 +7,7 @@ infoObject = pygame.display.Info()
 screen = pygame.display.set_mode((infoObject.current_w, infoObject.current_h))
 FPS = 60
 
-slime = pygame.image.load(r'../resources/slime.png')
+slime = pygame.image.load(r'../resources/greenslime.png')
 slime = pygame.transform.scale(slime, ((480//5, 330//5)))
 player_img = pygame.image.load(r'../resources/player_test_small.png')
 player_img = pygame.transform.scale(player_img, ((200//2, 460//2)))
