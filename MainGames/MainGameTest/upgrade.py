@@ -20,8 +20,8 @@ class Upgrade:
         self.spacebar_down = True
         self.active_attacks = active_attacks
 
-        self.attribute_nr = len(player.stats) + len(weapon_data)
         self.attribute_names = list(player.stats.keys()) + list(weapon_data.keys())
+        self.attribute_nr = len(self.attribute_names)
         self.max_values = list(player.max_stats.values()) # create list for weapon max values..
 
         #selection system
@@ -56,11 +56,13 @@ class Upgrade:
                 self.can_move = False
                 self.selection_time = pygame.time.get_ticks()
 
+                self.attribute_nr = len(self.attribute_names)
                 self.item_list[self.selection_index].trigger(self.player)
                 self.random_list = random.sample(range(0, self.attribute_nr), 3)
                 self.create_items()
                 self.upgraded = True
                 self.spacebar_down = True
+
 
         if self.selection_index == 3:
             self.selection_index = 0
@@ -170,20 +172,21 @@ class Item:
         if name == 'pickup_range':
             self.image = self.pu_pickup_range_img
             name = 'pickup range'
-            desc_text = '+30'
+            desc_text = '+ 30%'
 
         if name == 'attack_cooldown':
             self.image = self.pu_attack_img
             name = 'weapon cooldown'
             desc_text = '-50'
 
-        if name == 'Fireball':
-            self.image = self.pu_fireball_img
-            desc_text = 'A circling fireball'
-
         if name == 'Knife':
             self.image = self.pu_knife_img
-            desc_text = 'Throwing knife'
+            desc_text = self.weapon_upgrade_desc(name)
+
+        if name == 'Fireball':
+            self.image = self.pu_fireball_img
+            desc_text = self.weapon_upgrade_desc(name)
+
 
         title_surf = self.font.render(name, True, color)
         title_rect = title_surf.get_rect(midtop = self.rect.midtop + pygame.math.Vector2(0, 10))
@@ -198,6 +201,42 @@ class Item:
 
         self.image_rect = self.image.get_rect(center =(self.x + self.width//2, self.y + self.height//2))
         screen.blit(self.image, self.image_rect)
+
+    def weapon_upgrade_desc(self, weapon_name):
+        if weapon_name == 'Knife':
+            if Knife not in self.active_attacks:
+                desc_text = 'Throwing Knife'
+            else:
+                if weapon_data[weapon_name]['upgrade_tier'] == 0:
+                    desc_text = 'speed + 30%'
+                elif weapon_data[weapon_name]['upgrade_tier'] == 1:
+                    desc_text = 'duration + 30%'
+                elif weapon_data[weapon_name]['upgrade_tier'] == 2:
+                    desc_text = 'cooldown - 50%'
+                elif weapon_data[weapon_name]['upgrade_tier'] == 3:
+                    desc_text = 'damage + 30%'
+                elif weapon_data[weapon_name]['upgrade_tier'] == 4:
+                    desc_text = 'double knife!'
+                else:
+                    desc_text = 'max'
+            return desc_text
+        if weapon_name == 'Fireball':
+            if Fireball not in self.active_attacks:
+                desc_text = 'A circling fireball'
+            else:
+                if weapon_data[weapon_name]['upgrade_tier'] == 0:
+                    desc_text = 'cooldown - 30%'
+                elif weapon_data[weapon_name]['upgrade_tier'] == 1:
+                    desc_text = 'damage + 30%'
+                elif weapon_data[weapon_name]['upgrade_tier'] == 2:
+                    desc_text = 'Duration + 50%'
+                elif weapon_data[weapon_name]['upgrade_tier'] == 3:
+                    desc_text = 'speed + 30%'
+                elif weapon_data[weapon_name]['upgrade_tier'] == 4:
+                    desc_text = 'never despawn!'
+                else:
+                    desc_text = 'max'
+            return desc_text
 
 
 
@@ -214,29 +253,59 @@ class Item:
             player.stats[upgrade_attribute] -= 50
 
         elif upgrade_attribute == 'pickup_range':
-            player.stats[upgrade_attribute] += 30
+            player.stats[upgrade_attribute] *= 1.3
 
         elif upgrade_attribute == 'Knife':
             if Knife not in self.active_attacks:
                 # self.active_weapons.append(upgrade_attribute)
                 self.active_attacks.append(Knife)
-                print('knife selected')
+                print('FAIL')
             else:
-                print('upgrading knife...')
+                weapon_data[upgrade_attribute]['upgrade_tier'] += 1
+                self.upgrade_tier(upgrade_attribute)
 
         elif upgrade_attribute == 'Fireball':
             if Fireball not in self.active_attacks:
-                # self.active_weapons.append(upgrade_attribute)
                 self.active_attacks.append(Fireball)
-                print(upgrade_attribute)
-                print(self.active_attacks)
-                print('fireball selected')
             else:
-                print('upgrading fireball...')
-
-
+                weapon_data[upgrade_attribute]['upgrade_tier'] += 1
+                self.upgrade_tier(upgrade_attribute)
         else:
             player.stats[upgrade_attribute] += 1
+
+    def upgrade_tier(self, upgrade_attribute):
+        if upgrade_attribute == 'Knife':
+            if weapon_data[upgrade_attribute]['upgrade_tier'] == 1:
+                weapon_data[upgrade_attribute]['speed'] *= 1.3
+
+            elif weapon_data[upgrade_attribute]['upgrade_tier'] == 2:
+                weapon_data[upgrade_attribute]['time_alive'] *= 1.3
+
+            elif weapon_data[upgrade_attribute]['upgrade_tier'] == 3:
+                weapon_data[upgrade_attribute]['cooldown'] *= 0.5
+
+            elif weapon_data[upgrade_attribute]['upgrade_tier'] == 4:
+                weapon_data[upgrade_attribute]['damage'] *= 1.3
+
+            elif weapon_data[upgrade_attribute]['upgrade_tier'] == 5:
+                self.attribute_names.remove(upgrade_attribute)
+
+        elif upgrade_attribute == 'Fireball':
+            if weapon_data[upgrade_attribute]['upgrade_tier'] == 1:
+                weapon_data[upgrade_attribute]['cooldown'] *= 0.7
+
+            elif weapon_data[upgrade_attribute]['upgrade_tier'] == 2:
+                weapon_data[upgrade_attribute]['damage'] *= 1.3
+
+            elif weapon_data[upgrade_attribute]['upgrade_tier'] == 3:
+                weapon_data[upgrade_attribute]['time_alive'] *= 1.5
+
+            elif weapon_data[upgrade_attribute]['upgrade_tier'] == 4:
+                weapon_data[upgrade_attribute]['speed'] *= 1.3
+
+            elif weapon_data[upgrade_attribute]['upgrade_tier'] == 5:
+                weapon_data[upgrade_attribute]['time_alive'] = 10000
+                self.attribute_names.remove('Fireball')
 
     #def display_description(self, name):
 
