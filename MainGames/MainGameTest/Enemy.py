@@ -78,8 +78,11 @@ class MushroomSlime(Slime):
     def __init__(self, pos, group, damage_player):
         self.slime_type = 'MushroomSlime'
         super().__init__(group, damage_player)
+        self.damage_player = damage_player
+        self.group = group
 
         self.image = pygame.transform.scale(self.image, (567//4, 441//4))
+        self.spawn_puddles = self.spawn_puddle()
 
         #movement
         self.rect = self.image.get_rect(topleft=pos)
@@ -87,9 +90,10 @@ class MushroomSlime(Slime):
 
     def spawn_puddle(self):
         while True:
-            for i in range(FPS*2):
+            for i in range(10):
                 yield
-
+            pos = self.rect.center
+            ToxicPuddle(pos, self.group, self.damage_player)
 
     def update(self):
         self.hit_reaction()
@@ -98,7 +102,7 @@ class MushroomSlime(Slime):
         self.animate()
         self.flip_img()
         self.spawn_puddle()
-        next(self.spawn_puddle())
+        next(self.spawn_puddles)
 
 
 class ToxicPuddle(Entity):
@@ -115,7 +119,7 @@ class ToxicPuddle(Entity):
 
         self.damage = 5
         self.damage_player = damage_player
-        self.despawn_time = 8000
+        self.despawn_time = 4000
 
         self.time_alive = pygame.time.get_ticks()
 
@@ -129,7 +133,7 @@ class ToxicPuddle(Entity):
         current_time = pygame.time.get_ticks()
         self.spawn_time = pygame.time.get_ticks()
         if current_time - self.time_alive >= self.despawn_time:
-            self.kill()
+            self.fade_out()
 
 
     def fade_out(self):
@@ -141,8 +145,8 @@ class ToxicPuddle(Entity):
 
     def enemy_update(self, player):
         self.actions(player)
-        # self.despawn_timer()
-        self.fade_out()
+        self.despawn_timer()
+        # self.fade_out()
 
 
 
