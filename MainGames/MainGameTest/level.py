@@ -195,10 +195,20 @@ class CameraGroup(pygame.sprite.Group):
         self.display_surface.blit(self.background, background_offset)
         # limit scrolling to map size
 
+        # puddle update and make sure it dosen't overlap
+        toxic_puddle = [sprite for sprite in self.sprites() if
+                        hasattr(sprite, 'sprite_type') and sprite.sprite_type == 'toxic_puddle']
+        for puddle in toxic_puddle:
+            puddle.enemy_update(player)
+            offset_pos = puddle.rect.topleft - self.offset
+            self.display_surface.blit(puddle.image, offset_pos)
+
         #active elements
         for sprite in sorted(self.sprites(), key = lambda sprite: sprite.rect.bottom):
-            offset_pos = sprite.rect.topleft - self.offset
-            self.display_surface.blit(sprite.image, offset_pos)
+            if not (hasattr(sprite, 'sprite_type') and sprite.sprite_type == 'toxic_puddle'):
+                offset_pos = sprite.rect.topleft - self.offset
+                self.display_surface.blit(sprite.image, offset_pos)
+                print(sprite)
 
     def enemy_update(self, player, ui, full_weapon_damage):
         enemy_sprites = [sprite for sprite in self.sprites() if hasattr(sprite, 'sprite_type') and sprite.sprite_type == 'enemy']
@@ -213,7 +223,8 @@ class CameraGroup(pygame.sprite.Group):
                 ui.damage_display(full_weapon_damage, self.enemy_pos - self.offset)
                 enemy.kill()
 
-            pygame.draw.rect(screen, (255, 0, 0), enemy.hitbox, 1)
+            # pygame.draw.rect(screen, (255, 0, 0), enemy.hitbox, 1)
+            # enemy collision
             for enemy2 in enemy_sprites:
                 if enemy == enemy2:
                     continue
@@ -223,12 +234,6 @@ class CameraGroup(pygame.sprite.Group):
                     distance = (enemy2_vec - enemy_vec)
                     enemy.hitbox.center -= distance / 50
                     enemy2.hitbox.center += distance / 50
-
-        toxic_puddle = [sprite for sprite in self.sprites() if
-                         hasattr(sprite, 'sprite_type') and sprite.sprite_type == 'toxic_puddle']
-        for puddle in toxic_puddle:
-            puddle.enemy_update(player)
-
 
     def item_update(self, player):
         exp_sprites = [sprite for sprite in self.sprites() if hasattr(sprite, 'sprite_type') and sprite.sprite_type == 'exp']
