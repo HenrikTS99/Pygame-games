@@ -117,9 +117,10 @@ class Level:
         self.game_paused = not self.game_paused
 
     def run(self):
-        self.camera_group.custom_draw(self.player)
+        self.camera_group.custom_draw(self.player, self.game_paused)
         self.ui.display(self.player, self.exp_level)
         if self.game_paused:
+            self.ui.show_stats(self.player, self.active_attacks)
             self.upgrade.update()
             if self.upgrade.upgraded:
                 self.game_paused = False
@@ -127,7 +128,7 @@ class Level:
                 # self.upgrade.active_weapons
         else:
             self.camera_group.update()
-            next(self.spawner)
+            # next(self.spawner)
             self.camera_group.enemy_update(self.player, self.ui, self.full_weapon_damage)
             self.camera_group.item_update(self.player)
             self.camera_group.weapon_update(self.player, self.active_attacks)
@@ -140,10 +141,9 @@ class Level:
 
 
         # test
-        pygame.draw.rect(screen, (255, 0, 0), self.player.hitbox, 1)
-        pygame.draw.rect(screen, (255, 0, 0), self.player.rect, 1)
-        pygame.draw.rect(screen, (255, 0, 0), self.player.feet_hitbox, 1)
-
+        # pygame.draw.rect(screen, (255, 0, 0), self.player.hitbox, 1)
+        # pygame.draw.rect(screen, (255, 0, 0), self.player.rect, 1)
+        # pygame.draw.rect(screen, (255, 0, 0), self.player.feet_hitbox, 1)
         #pygame.draw.rect(screen, (255, 0, 0), self.slime.hitbox, 1)
         #pygame.draw.rect(screen, (0, 0, 255), self.slime.rect, 1)
 
@@ -187,7 +187,7 @@ class CameraGroup(pygame.sprite.Group):
         self.offset.y = max(0, min(+(self.background_rect[3]) - infoObject.current_h, self.offset.y))
         #return self.offset
 
-    def custom_draw(self, player):
+    def custom_draw(self, player, game_paused):
         self.center_target_camera(player)
 
         #background
@@ -199,7 +199,8 @@ class CameraGroup(pygame.sprite.Group):
         toxic_puddle = [sprite for sprite in self.sprites() if
                         hasattr(sprite, 'sprite_type') and sprite.sprite_type == 'toxic_puddle']
         for puddle in toxic_puddle:
-            puddle.enemy_update(player)
+            if not game_paused:
+                puddle.enemy_update(player)
             offset_pos = puddle.rect.topleft - self.offset
             self.display_surface.blit(puddle.image, offset_pos)
 
@@ -208,7 +209,6 @@ class CameraGroup(pygame.sprite.Group):
             if not (hasattr(sprite, 'sprite_type') and sprite.sprite_type == 'toxic_puddle'):
                 offset_pos = sprite.rect.topleft - self.offset
                 self.display_surface.blit(sprite.image, offset_pos)
-                print(sprite)
 
     def enemy_update(self, player, ui, full_weapon_damage):
         enemy_sprites = [sprite for sprite in self.sprites() if hasattr(sprite, 'sprite_type') and sprite.sprite_type == 'enemy']

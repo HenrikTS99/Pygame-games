@@ -56,6 +56,33 @@ class UI:
         self.display_surface.blit(text_surf, text_rect)
         pygame.draw.rect(self.display_surface, UI_BORDER_COLOR, text_rect.inflate(40, 10), 3)
 
+    def show_stats(self, player, active_attacks):
+        font = pygame.font.SysFont('comicsans', 20)
+        x = 1650
+        y = infoObject.current_h // 16
+        # bg
+        bg_rect = pygame.Rect(x, y, 200, 400)
+        pygame.draw.rect(self.display_surface, UI_BG_COLOR, bg_rect.inflate(40, 10))
+        pygame.draw.rect(self.display_surface, UI_BORDER_COLOR, bg_rect.inflate(40, 10), 3)
+
+        stats = ['Max HP: {}'.format(player.stats['health']), 'Damage: {}'.format(player.stats['attack']),
+                 'Speed: {}'.format(player.stats['speed']),
+                 'Attack Cooldown: {}'.format(player.stats['attack_cooldown']),
+                 'Pickup Range: {}'.format(player.stats['pickup_range']), '', 'Active Weapons:',
+                 str(active_attacks[0]).split('.')[-1][:-2] + '    tier: {}/5'.format(weapon_data[str(active_attacks[0]).split('.')[-1][:-2]]['upgrade_tier'])]
+
+        if len(active_attacks) == 2:
+            weapon_name = str(active_attacks[1]).split('.')[-1][:-2]
+            stats.append('{}   tier: {}/5'.format(weapon_name, weapon_data[weapon_name]['upgrade_tier']))
+
+        label = []
+        for index in range(len(stats)):
+            label.append(font.render(str(stats[index]), True, TEXT_COLOR))
+
+        for line in range(len(label)):
+            screen.blit(label[line], (x, y+(line*20)+(15*line)))
+
+
     def damage_display(self, damage_num, pos):
         text = self.font.render(str(int(damage_num)), False, 'red')
         screen.blit(text, pos)

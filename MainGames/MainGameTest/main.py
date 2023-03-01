@@ -70,7 +70,6 @@ class Game:
 
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if self.game_over.ButtonRetry.isOver(pos):
-                    print('clicked Play')
                     self.state = 'main_game'
                     self.level.reset()
 

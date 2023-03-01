@@ -55,9 +55,8 @@ class Upgrade:
             if (keys[pygame.K_SPACE] or keys[pygame.K_RETURN] or pygame.mouse.get_pressed()[0]) and self.selection_index in range(0,3):
                 self.can_move = False
                 self.selection_time = pygame.time.get_ticks()
-
-                self.attribute_nr = len(self.attribute_names)
                 self.item_list[self.selection_index].trigger(self.player)
+                self.attribute_nr = len(self.attribute_names)
                 self.random_list = random.sample(range(0, self.attribute_nr), 3)
                 self.create_items()
                 self.upgraded = True
@@ -253,7 +252,7 @@ class Item:
             player.stats[upgrade_attribute] -= 50
 
         elif upgrade_attribute == 'pickup_range':
-            player.stats[upgrade_attribute] *= 1.3
+            player.stats[upgrade_attribute] = int(player.stats[upgrade_attribute] * 1.3)
 
         elif upgrade_attribute == 'Knife':
             if Knife not in self.active_attacks:

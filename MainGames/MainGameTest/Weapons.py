@@ -143,6 +143,7 @@ class WeaponSpawner:
 
 
     def attack_timer(self):
+
         weapon_name = str(self.weapon).split('.')[-1][:-2]
         current_time = pygame.time.get_ticks()
 
